@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #faf9f6;
+  --foreground: #171717;
+  --surface: #ffffff;
+  --surface-muted: #f0eee9;
+  --surface-soft: #f7f5f1;
+  --border: #e7e4de;
+  --border-strong: #d3cec5;
+  --muted: #6b655d;
+  --subtle: #88847e;
+  --image-placeholder: #eae7e0;
+  --danger: #a62d24;
+  --danger-surface: #fff3f1;
+  --danger-border: #f0d2cf;
+  --success: #275b36;
+  --success-surface: #f1faf3;
+  --success-border: #d6eadc;
+  --accent-strong: #b53a30;
+  --avatar-surface: #f4e3df;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b0b0c;
+  --foreground: #f5f5f5;
+  --surface: #151517;
+  --surface-muted: #242426;
+  --surface-soft: #1d1d1f;
+  --border: #303034;
+  --border-strong: #46464b;
+  --muted: #b6b6bd;
+  --subtle: #92929a;
+  --image-placeholder: #252528;
+  --danger: #ff938b;
+  --danger-surface: #321b1a;
+  --danger-border: #60312e;
+  --success: #8bd1a0;
+  --success-surface: #16271c;
+  --success-border: #2b4a35;
+  --accent-strong: #ff9a91;
+  --avatar-surface: #392528;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-soft: var(--surface-soft);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-image-placeholder: var(--image-placeholder);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-border: var(--danger-border);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-success-border: var(--success-border);
+  --color-accent-strong: var(--accent-strong);
+  --color-avatar-surface: var(--avatar-surface);
+  --color-brand: #df3f33;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  margin: 0;
+}
+
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pin-grid {
+  columns: 5;
+  column-gap: 16px;
+}
+
+.pin-card {
+  break-inside: avoid;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1280px) {
+  .pin-grid {
+    columns: 4;
+  }
+}
+
+@media (max-width: 960px) {
+  .pin-grid {
+    columns: 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .pin-grid {
+    columns: 2;
+    column-gap: 8px;
+  }
+
+  .pin-card {
+    margin-bottom: 8px;
+  }
+}
+
