@@ -95,14 +95,12 @@ export function SaveToBoardButton({
       const databasePinId = isDatabasePinId(pinId)
         ? pinId
         : board.sourcePinMap[String(pinId)];
-      const isSaved = Boolean(databasePinId);
+      const isSaved =
+        databasePinId !== undefined && board.pinIds.includes(databasePinId);
       setOptimisticBoardSaved((current) => ({
         ...current,
         [key]: !isSaved,
       }));
-      setConfirmationMessage(
-        isSaved ? `Removing from ${board.name}` : `Saved to ${board.name}`,
-      );
       setPendingBoardId(key);
       try {
         if (isSaved) {
