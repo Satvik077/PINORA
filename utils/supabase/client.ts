@@ -6,5 +6,9 @@ import { getSupabaseConfig } from "@/utils/supabase/config";
 
 export function createClient() {
   const { supabaseUrl, publishableKey } = getSupabaseConfig();
-  return createBrowserClient<Database>(supabaseUrl, publishableKey);
+  return createBrowserClient<Database>(supabaseUrl, publishableKey, {
+    auth: {
+      detectSessionInUrl: false,
+    },
+  });
 }

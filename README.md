@@ -37,21 +37,11 @@ Enable the Email provider in Supabase Auth. In the Supabase project's Auth URL C
 
 Keep `/auth/callback` allowlisted only if older email links still use it. Production signup, confirmation resend, and recovery links use the production origin; local development keeps using `http://localhost:3000`.
 
-In the Confirm signup email template, use `RedirectTo` rather than `SiteURL`. The URL must point to the app's `/auth/confirm` route and include the token hash and `type=email`:
+The default Confirm signup and Reset password email templates can remain unchanged. Supabase verifies each `ConfirmationURL` and redirects to the app URL supplied by the auth request. Default links may return access and refresh tokens in the URL fragment; the browser confirmation page reads them, establishes a session using the cookie-backed Supabase SSR client, and removes the tokens from the address bar. No custom SMTP or email template edits are required.
 
-```html
-<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email">Confirm your email</a>
-```
+The confirmation page also supports older query-string `token_hash` links with `verifyOtp` and PKCE `code` links with `exchangeCodeForSession`. Both `/auth/confirm` and the legacy `/auth/callback` path use the same browser handler. Email confirmation remains required before a new user can sign in.
 
-The route verifies the token hash server-side and writes the resulting session using Supabase SSR cookies. It also accepts legacy PKCE `code` links, and `/auth/callback` forwards existing callback URLs to `/auth/confirm`. When email confirmation is enabled, users must complete the email link before logging in.
-
-Password recovery requests redirect to `/auth/confirm?next=%2Freset-password`. In the Reset Password email template, use the redirect URL supplied by the app and include the token hash:
-
-```html
-<a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=recovery">Reset your password</a>
-```
-
-The confirmation route verifies recovery links with `verifyOtp` and the `recovery` type before redirecting to `/reset-password`. The new password is submitted through the authenticated Supabase client; passwords are not stored by Pinora.
+Password recovery requests redirect to `/auth/confirm?next=%2Freset-password`. The browser handler establishes the recovery session from either the default template's URL fragment or a legacy token/code response, then sends the user to `/reset-password`. The new password is submitted through the authenticated Supabase client; passwords are not stored by Pinora.
 
 Apply `supabase/migrations/20261217210000_signup_profile_metadata.sql` to the Supabase project before deploying signup changes. The auth-user trigger remains responsible for creating each profile and reads the submitted display name and username from signup metadata. No existing profile is changed by this migration.
 
