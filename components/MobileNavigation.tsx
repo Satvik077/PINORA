@@ -30,19 +30,16 @@ export function MobileNavigation() {
   const isSaved = isHome && searchParams.get("view") === "saved";
   const isSearchOpen = isHome && searchParams.get("search") === "open";
   const visibleProfile = isMounted ? profile : null;
+  const profileDisplayName =
+    visibleProfile?.display_name?.trim() ||
+    visibleProfile?.username ||
+    "your profile";
   const profileHref = isMounted && user
     ? visibleProfile
       ? `/profile/${encodeURIComponent(visibleProfile.username)}`
       : "/profile/edit"
     : "/login";
-  const profileInitial = (
-    visibleProfile?.display_name?.trim() ||
-    visibleProfile?.username ||
-    "P"
-  )
-    .trim()
-    .slice(0, 1)
-    .toUpperCase();
+  const profileInitial = profileDisplayName.slice(0, 1).toUpperCase();
   const homeButtonClassName = `${dockButtonClassName} ${
     isHome && !isSaved ? activeDockSurfaceClassName : idleDockSurfaceClassName
   }`;
@@ -126,10 +123,14 @@ export function MobileNavigation() {
         )}
 
         <Link
-          aria-label="View your profile"
+          aria-label={
+            visibleProfile
+              ? `View ${profileDisplayName}'s profile`
+              : "View your profile"
+          }
           className={`${dockButtonClassName} ${idleDockSurfaceClassName}`}
           href={profileHref}
-          title="Profile"
+          title={profileDisplayName}
         >
           <span className="relative grid size-9 place-items-center overflow-hidden rounded-full bg-avatar-surface text-sm font-bold uppercase text-accent-strong">
             {visibleProfile?.avatar_url ? (

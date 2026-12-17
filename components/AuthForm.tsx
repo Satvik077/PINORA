@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/AuthProvider";
-import { getSafeRedirectPath } from "@/utils/auth/redirect";
+import {
+  getAuthRedirectOrigin,
+  getSafeRedirectPath,
+} from "@/utils/auth/redirect";
 import { createClient } from "@/utils/supabase/client";
 
 type AuthFormProps = {
   mode: "login" | "signup";
 };
+
+const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,32}$/;
 
 function getNextPath() {
   const requestedPath = new URLSearchParams(window.location.search).get("next");
@@ -17,7 +22,10 @@ function getNextPath() {
 }
 
 function getEmailRedirectTo() {
-  return new URL("/auth/confirm", window.location.origin).toString();
+  return new URL(
+    "/auth/confirm",
+    getAuthRedirectOrigin(window.location.origin),
+  ).toString();
 }
 
 function getAuthErrorCode(error: unknown) {
@@ -102,6 +110,8 @@ export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isLoading, error: authError } = useAuth();
+  const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -131,6 +141,25 @@ export function AuthForm({ mode }: AuthFormProps) {
     setErrorMessage(null);
     setSuccessMessage(null);
     setCanResendConfirmation(false);
+    const normalizedDisplayName = displayName.trim();
+    const normalizedUsername = username.trim();
+    if (isSignup && !normalizedDisplayName) {
+      setErrorMessage("Enter your display name.");
+      return;
+    }
+
+    if (isSignup && normalizedDisplayName.length > 80) {
+      setErrorMessage("Display names must be 80 characters or fewer.");
+      return;
+    }
+
+    if (isSignup && !USERNAME_PATTERN.test(normalizedUsername)) {
+      setErrorMessage(
+        "Username must be 3–32 characters and contain only letters, numbers, or underscores.",
+      );
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -143,6 +172,10 @@ export function AuthForm({ mode }: AuthFormProps) {
           password,
           options: {
             emailRedirectTo: getEmailRedirectTo(),
+            data: {
+              display_name: normalizedDisplayName,
+              username: normalizedUsername,
+            },
           },
         });
 
@@ -237,7 +270,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           {isSignup
-            ? "Sign up with your email and a password to continue."
+            ? "Choose your public name and username, then sign up with your email and a password."
             : "Log in to continue to Pinora."}
         </p>
 
@@ -251,6 +284,54 @@ export function AuthForm({ mode }: AuthFormProps) {
           </p>
         ) : (
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+            {isSignup && (
+              <>
+                <div>
+                  <label
+                    className="mb-1.5 block text-sm font-semibold text-muted"
+                    htmlFor="auth-display-name"
+                  >
+                    Display name
+                  </label>
+                  <input
+                    autoComplete="name"
+                    className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm outline-none transition focus:border-[#df3f33] focus:ring-2 focus:ring-[#df3f33]/15"
+                    id="auth-display-name"
+                    maxLength={80}
+                    onChange={(event) => setDisplayName(event.target.value)}
+                    required
+                    value={displayName}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    className="mb-1.5 block text-sm font-semibold text-muted"
+                    htmlFor="auth-username"
+                  >
+                    Username
+                  </label>
+                  <div className="flex h-12 items-center rounded-xl border border-border bg-surface px-3.5 focus-within:border-[#df3f33] focus-within:ring-2 focus-within:ring-[#df3f33]/15">
+                    <span className="mr-1 text-sm text-subtle">@</span>
+                    <input
+                      autoComplete="username"
+                      className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none"
+                      id="auth-username"
+                      maxLength={32}
+                      minLength={3}
+                      onChange={(event) => setUsername(event.target.value)}
+                      pattern="[A-Za-z0-9_]{3,32}"
+                      required
+                      value={username}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs text-subtle">
+                    3–32 characters: letters, numbers, and underscores.
+                  </p>
+                </div>
+              </>
+            )}
+
             <div>
               <label
                 className="mb-1.5 block text-sm font-semibold text-muted"

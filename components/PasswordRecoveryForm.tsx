@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { getAuthRedirectOrigin } from "@/utils/auth/redirect";
 import { createClient } from "@/utils/supabase/client";
 
 function getRecoveryErrorMessage(error: unknown) {
@@ -44,7 +45,10 @@ export function PasswordRecoveryForm() {
     setIsSubmitting(true);
 
     try {
-      const redirectTo = new URL("/auth/confirm", window.location.origin);
+      const redirectTo = new URL(
+        "/auth/confirm",
+        getAuthRedirectOrigin(window.location.origin),
+      );
       redirectTo.searchParams.set("next", "/reset-password");
 
       const { error } = await createClient().auth.resetPasswordForEmail(

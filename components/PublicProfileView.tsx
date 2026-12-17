@@ -98,7 +98,8 @@ export function PublicProfileView() {
         }
 
         if (active) {
-          const creator = profileData.display_name || profileData.username;
+          const creator =
+            profileData.display_name?.trim() || profileData.username;
           setProfile(profileData);
           setPins(
             pinRows.map((pin) => ({
@@ -179,7 +180,7 @@ export function PublicProfileView() {
     );
   }
 
-  const displayName = profile.display_name || profile.username;
+  const displayName = profile.display_name?.trim() || profile.username;
   const isOwner = user?.id === profile.id;
 
   return (
