@@ -42,10 +42,6 @@ function getAuthErrorCode(error: unknown) {
 }
 
 function getAuthErrorMessage(error: unknown, mode: AuthFormProps["mode"]) {
-  if (!(error instanceof Error)) {
-    return "Authentication failed. Please try again.";
-  }
-
   const errorCode = getAuthErrorCode(error);
   const errorStatus =
     typeof error === "object" &&
@@ -86,7 +82,8 @@ function getAuthErrorMessage(error: unknown, mode: AuthFormProps["mode"]) {
   if (
     mode === "login" &&
     (errorCode === "invalid_credentials" ||
-      error.message === "Invalid login credentials")
+      (error instanceof Error &&
+        error.message === "Invalid login credentials"))
   ) {
     return "Email or password is incorrect.";
   }
@@ -99,11 +96,9 @@ function getAuthErrorMessage(error: unknown, mode: AuthFormProps["mode"]) {
     return "Unable to reach the authentication service. Check your connection and try again.";
   }
 
-  if (!(error instanceof Error)) {
-    return "Authentication failed. Please try again.";
-  }
-
-  return error.message;
+  return mode === "signup"
+    ? "We couldn't create your account. Check your details and try again."
+    : "Unable to log in. Check your details and try again.";
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
@@ -115,6 +110,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [accountCreated, setAccountCreated] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [canResendConfirmation, setCanResendConfirmation] = useState(false);
@@ -127,10 +123,10 @@ export function AuthForm({ mode }: AuthFormProps) {
     : null;
 
   useEffect(() => {
-    if (!isLoading && user) {
+    if (!isLoading && user && !(isSignup && (isSubmitting || accountCreated))) {
       router.replace(getNextPath());
     }
-  }, [isLoading, router, user]);
+  }, [accountCreated, isLoading, isSignup, isSubmitting, router, user]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -184,11 +180,10 @@ export function AuthForm({ mode }: AuthFormProps) {
         }
 
         if (data.session) {
-          router.replace(getNextPath());
-          router.refresh();
+          setAccountCreated(true);
         } else {
           setSuccessMessage(
-            "Account request received. Check your email for a confirmation link before signing in.",
+            "Supabase did not return a sign-in session, so you are not logged in. Email confirmation may be required; check your inbox for a link, or try logging in if you already have an account.",
           );
         }
       } else {
@@ -278,6 +273,26 @@ export function AuthForm({ mode }: AuthFormProps) {
           <p className="mt-6 text-sm text-muted" role="status">
             Checking your session…
           </p>
+        ) : isSignup && accountCreated ? (
+          <div className="mt-6 space-y-4">
+            <p
+              className="rounded-xl bg-success-surface px-3.5 py-3 text-sm text-success"
+              role="status"
+            >
+              Account created successfully. You’re signed in and ready to use
+              Pinora.
+            </p>
+            <button
+              className="min-h-12 w-full rounded-full bg-[#df3f33] px-6 text-sm font-bold text-white transition hover:bg-[#c93228] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#df3f33]"
+              onClick={() => {
+                router.replace(getNextPath());
+                router.refresh();
+              }}
+              type="button"
+            >
+              Continue to Pinora
+            </button>
+          </div>
         ) : user ? (
           <p className="mt-6 text-sm text-muted" role="status">
             You’re already signed in. Returning to Pinora…

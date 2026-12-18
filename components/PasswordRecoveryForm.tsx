@@ -61,7 +61,7 @@ export function PasswordRecoveryForm() {
       }
 
       setSuccessMessage(
-        "If an account exists for this email, a password reset link has been sent.",
+        "If an account exists and Supabase can deliver to this address, you may receive a password reset link. If it doesn’t arrive, email delivery may be restricted.",
       );
     } catch (caughtError) {
       setErrorMessage(getRecoveryErrorMessage(caughtError));
@@ -85,7 +85,9 @@ export function PasswordRecoveryForm() {
           Reset your password
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Enter your account email and we’ll send a secure password reset link.
+          Enter your account email. Supabase may accept the request without
+          delivering an email; without custom SMTP, delivery can be limited to
+          project-authorized addresses.
         </p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>

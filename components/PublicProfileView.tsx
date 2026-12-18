@@ -17,6 +17,7 @@ type PublicProfile = Pick<
 >;
 
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,32}$/;
+const OFFICIAL_CREATOR_USER_ID = "8bacf5e2-3f2a-4d2a-a4a1-2de1e9dddf5c";
 
 export function PublicProfileView() {
   const { username } = useParams<{ username: string }>();
@@ -181,6 +182,7 @@ export function PublicProfileView() {
   }
 
   const displayName = profile.display_name?.trim() || profile.username;
+  const isOfficialCreator = profile.id === OFFICIAL_CREATOR_USER_ID;
   const isOwner = user?.id === profile.id;
 
   return (
@@ -211,7 +213,7 @@ export function PublicProfileView() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#df3f33]">
-              Pinora creator
+              {isOfficialCreator ? "PINORA CREATOR" : displayName}
             </p>
             <h1 className="mt-2 break-words text-3xl font-bold tracking-[-0.045em] sm:text-4xl">
               {displayName}
